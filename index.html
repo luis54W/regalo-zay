@@ -8,6 +8,13 @@
 </head>
 <body>
 
+  <!-- Archivo de audio -->
+  <audio id="bg-music" src="ferxxo-edition.mp3" loop preload="auto"></audio>
+
+  <button id="music-btn" class="music-toggle" type="button" aria-label="Controlar música">
+    🔇 Música
+  </button>
+
   <div class="stars"></div>
 
   <main class="collage-container">
@@ -285,6 +292,50 @@
       </div>
     </div>
   </main>
+
+  <script>
+    const bgMusic = document.getElementById('bg-music');
+    const musicBtn = document.getElementById('music-btn');
+    bgMusic.volume = 0.4;
+
+    function updateButtonLabel() {
+      musicBtn.textContent = bgMusic.paused ? '🔇 Música' : '🔊 Pausar';
+    }
+
+    function removeUnlockListeners() {
+      document.removeEventListener('click', unlockAudio);
+      document.removeEventListener('touchstart', unlockAudio);
+    }
+
+    function unlockAudio() {
+      bgMusic.play().then(() => {
+        updateButtonLabel();
+        removeUnlockListeners();
+      }).catch(() => {});
+    }
+
+    bgMusic.play().then(() => {
+      updateButtonLabel();
+    }).catch(() => {
+      updateButtonLabel();
+      document.addEventListener('click', unlockAudio);
+      document.addEventListener('touchstart', unlockAudio);
+    });
+
+    musicBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      removeUnlockListeners();
+      if (bgMusic.paused) {
+        bgMusic.play().catch(() => {});
+      } else {
+        bgMusic.pause();
+      }
+      updateButtonLabel();
+    });
+
+    bgMusic.addEventListener('play', updateButtonLabel);
+    bgMusic.addEventListener('pause', updateButtonLabel);
+  </script>
 
 </body>
 </html>
